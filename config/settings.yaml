@@ -1,0 +1,17 @@
+models:
+  embedding: "BAAI/bge-small-en-v1.5"
+  reranker: "Xenova/ms-marco-MiniLM-L-6-v2"
+
+retrieval:
+  dense_top_k: 30
+  sparse_top_k: 30
+  rrf_k: 60
+  final_k: 6
+  abstention_threshold: 0.0
+
+rerank:
+  enabled: true
+
+chunking:
+  max_tokens: 600
+  overlap_ratio: 0.12

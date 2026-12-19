@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/career_copilot.egg-info/PKG-INFO
+src/career_copilot.egg-info/SOURCES.txt
+src/career_copilot.egg-info/dependency_links.txt
+src/career_copilot.egg-info/top_level.txt
+src/copilot/__init__.py
+src/copilot/config.py
+src/copilot/llm.py
+src/copilot/schemas.py
+tests/test_smoke.py
