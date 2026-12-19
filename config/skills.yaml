@@ -1,0 +1,63 @@
+skills:
+  python:
+    canonical: "Python"
+    category: "languages"
+    aliases: ["python", "python3"]
+    lookaround_only: false
+
+  c_lang:
+    canonical: "C"
+    category: "languages"
+    aliases: ["c"]
+    lookaround_only: true
+    context_hints: ["programming", "embedded", "systems", "pointer", "gcc", "clang", "c/c++"]
+
+  go_lang:
+    canonical: "Go"
+    category: "languages"
+    aliases: ["go", "golang"]
+    lookaround_only: true
+    context_hints: ["golang", "goroutine", "concurrency", "backend", "microservice"]
+
+  r_lang:
+    canonical: "R"
+    category: "languages"
+    aliases: ["r"]
+    lookaround_only: true
+    context_hints: ["rstudio", "ggplot", "tidyverse", "statistics", "statistical", "cran"]
+
+  sql:
+    canonical: "SQL"
+    category: "databases"
+    aliases: ["sql", "postgresql", "postgres", "mysql", "sqlite"]
+    lookaround_only: false
+
+  fastapi:
+    canonical: "FastAPI"
+    category: "backend"
+    aliases: ["fastapi"]
+    lookaround_only: false
+
+  chromadb:
+    canonical: "ChromaDB"
+    category: "vector_db"
+    aliases: ["chromadb", "chroma"]
+    lookaround_only: false
+
+  bm25:
+    canonical: "BM25"
+    category: "retrieval"
+    aliases: ["bm25", "rank_bm25", "okapi bm25"]
+    lookaround_only: false
+
+  docker:
+    canonical: "Docker"
+    category: "devops"
+    aliases: ["docker", "dockerfile", "container", "containers"]
+    lookaround_only: false
+
+  git:
+    canonical: "Git"
+    category: "tooling"
+    aliases: ["git", "github", "gitlab"]
+    lookaround_only: false
