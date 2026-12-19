@@ -1,5 +1,5 @@
 from copilot.ingest.pipeline import ingest_text
-from copilot.retrieve.hybrid import HybridRetriever, reciprocal_rank_fusion
+from copilot.retrieval.hybrid import HybridRetriever, reciprocal_rank_fusion
 from copilot.schemas import DocKind
 
 
