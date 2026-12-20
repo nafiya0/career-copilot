@@ -101,18 +101,35 @@ def ingest_file(
     file_path: str | Path,
     *,
     doc_kind: DocKind = DocKind.REFERENCE,
-    chunk_size: int = 600,
-    overlap: int = 100,
-    skills_catalog: list[SkillSpec] | None = None,
+    title: str | None = None,
 ) -> IngestedDocument:
     path = Path(file_path)
-    content = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".pdf":
+        text = extract_text_from_pdf(path)
+    else:
+        text = path.read_text(encoding="utf-8", errors="replace")
+
+    if not text.strip():
+        raise ValueError(f"No extractable text found in {path.name}.")
+
     return ingest_text(
-        content,
-        title=path.stem,
+        text,
+        title=title or path.stem,
         doc_kind=doc_kind,
-        source_path=str(path),
-        chunk_size=chunk_size,
-        overlap=overlap,
-        skills_catalog=skills_catalog,
+        source_path=str(path)
     )
+from io import BytesIO
+from pathlib import Path
+
+from pypdf import PdfReader
+
+
+def extract_text_from_pdf(source: str | Path | bytes) -> str:
+    """Extract readable text from a PDF path or raw bytes using pypdf."""
+    reader = PdfReader(BytesIO(source) if isinstance(source, bytes) else str(source))
+    pages: list[str] = []
+    for page in reader.pages:
+        page_text = (page.extract_text() or "").strip()
+        if page_text:
+            pages.append(page_text)
+    return "\n\n".join(pages)

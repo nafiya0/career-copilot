@@ -2,6 +2,7 @@ import streamlit as st
 
 from copilot.pipeline import CareerCopilot
 from copilot.schemas import DocKind
+from copilot.ingest.pipeline import extract_text_from_pdf
 
 st.set_page_config(page_title="Career Copilot", page_icon="💼", layout="wide")
 
@@ -24,7 +25,7 @@ with st.sidebar:
         options=[k.value for k in DocKind],
         format_func=lambda v: v.replace("_", " ").title(),
     )
-    uploaded_file = st.file_uploader("Upload .txt or .md", type=["txt", "md"])
+    uploaded_file = st.file_uploader("Upload .pdf, .txt, or .md", type=["pdf", "txt", "md"])
     pasted_text = st.text_area("Or paste text", height=180, placeholder="Paste resume, JD, or notes...")
 
     if st.button("Add to Index", type="primary", use_container_width=True):
@@ -32,14 +33,18 @@ with st.sidebar:
         title = doc_title.strip()
 
         if uploaded_file is not None:
-            raw_text = uploaded_file.read().decode("utf-8", errors="replace")
+            file_bytes = uploaded_file.read()
+            if uploaded_file.name.lower().endswith(".pdf"):
+                raw_text = extract_text_from_pdf(file_bytes)
+            else:
+                raw_text = file_bytes.decode("utf-8", errors="replace")
             if not title:
                 title = uploaded_file.name.rsplit(".", 1)[0]
         elif pasted_text.strip():
             raw_text = pasted_text.strip()
 
-        if not raw_text:
-            st.warning("Upload a file or paste some text first.")
+        if not raw_text.strip():
+            st.warning("Upload a readable file (non-scanned PDF, TXT, or MD) or paste some text first.")
         elif not title:
             st.warning("Please enter a Document Title.")
         else:
