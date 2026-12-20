@@ -1,7 +1,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 
-from fastembed.reranking.cross_encoder import TextCrossEncoder
+from fastembed.rerank.cross_encoder import TextCrossEncoder
 
 from copilot.schemas import DocKind, RetrievalHit
 
