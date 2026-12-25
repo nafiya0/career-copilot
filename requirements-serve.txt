@@ -2,3 +2,17 @@ openai>=1.40.0
 pydantic>=2.7.0
 python-dotenv>=1.0.1
 pyyaml>=6.0.1
+# Core web app
+streamlit>=1.38.0,<2.0.0
+
+# Presentation (.pptx) generation & download
+python-pptx>=1.0.0,<2.0.0
+
+# Document reading & PDF export
+pypdf>=4.0.0,<6.0.0
+python-docx>=1.1.0,<2.0.0
+reportlab>=4.2.0,<5.0.0
+
+# Data & LLM client dependencies (keep what your copilot modules import)
+pandas>=2.0.0,<3.0.0
+google-genai>=1.0.0,<2.0.0

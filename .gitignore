@@ -6,3 +6,15 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+# Local databases and user data
+.chroma_db/
+data/users.db
+data/*.sqlite
+data/*.sqlite3
+data/*.db
+
+# Local Streamlit secrets
+.streamlit/secrets.toml
+
+# Local audit output
+PROJECT_AUDIT_REPORT.txt

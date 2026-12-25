@@ -1,10 +1,12 @@
 import hashlib
 import json
+import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from openai import OpenAI, RateLimitError, APITimeoutError, APIConnectionError
 from copilot.config import AppConfig
+from .llm_resilience import complete_full, LLMUnavailable
 
 CACHE_VERSION = "v1"
 
@@ -29,6 +31,20 @@ class LLMClient:
         if not cfg.llm_api_key:
             raise ValueError("LLM_API_KEY is missing. Set it in your .env file.")
         self.cfg = cfg
+        self.model = (
+            getattr(cfg, "llm_model", None)
+            or getattr(cfg, "model", None)
+            or os.getenv("LLM_MODEL")
+            or "gemini-3.5-flash"
+        )
+        from dotenv import load_dotenv
+        load_dotenv(override=False)
+
+        self.fallback_models = tuple(
+            m.strip()
+            for m in os.getenv("LLM_FALLBACK_MODELS", "").split(",")
+            if m.strip()
+)
         self.client = OpenAI(
             api_key=cfg.llm_api_key,
             base_url=cfg.llm_base_url,
@@ -84,72 +100,14 @@ class LLMClient:
                     raise
                 time.sleep(2 ** attempt)
 
-    def complete(
-        self,
-        messages: list[dict],
-        *,
-        model: str | None = None,
-        temperature: float = 0.0,
-        response_format: dict | None = None,
-        max_tokens: int = 800,
-        use_cache: bool | None = None,
-    ) -> LLMResult:
-        chosen_model = model or self.cfg.llm_model
-        if use_cache is None:
-            mode = self.cfg.llm_cache_mode
-        else:
-            mode = "read_write" if use_cache else "off"
-
-        key = self._cache_key(chosen_model, messages, temperature, response_format, max_tokens)
-        path = Path(self.cfg.llm_cache_dir) / f"{key}.json"
-
-        if mode != "off" and path.exists():
-            rec = json.loads(path.read_text(encoding="utf-8"))
-            return LLMResult(
-                text=rec["text"],
-                model=rec["model"],
-                prompt_tokens=rec["prompt_tokens"],
-                completion_tokens=rec["completion_tokens"],
-                cache_hit=True,
-                latency_ms=0,
-                original_latency_ms=rec["latency_ms"],
-            )
-
-        if mode == "read_only":
-            raise CacheMissError(f"Cache miss in read_only mode for key={key}")
-
-        t0 = time.perf_counter()
-        resp = self._call_with_backoff(
-            chosen_model, messages, temperature, response_format, max_tokens
+    def complete(self, messages, *, max_tokens=4096, temperature=0.2, **kw):
+        reply = complete_full(
+            self.client,
+            model=self.model,
+            messages=messages,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            fallback_models=self.fallback_models,
+            **kw,
         )
-        ms = int((time.perf_counter() - t0) * 1000)
-
-        usage = resp.usage
-        text = resp.choices[0].message.content or ""
-        prompt_tokens = usage.prompt_tokens if usage else 0
-        completion_tokens = usage.completion_tokens if usage else 0
-
-        if mode == "read_write":
-            self.cfg.llm_cache_dir.mkdir(parents=True, exist_ok=True)
-            path.write_text(
-                json.dumps(
-                    {
-                        "text": text,
-                        "model": chosen_model,
-                        "prompt_tokens": prompt_tokens,
-                        "completion_tokens": completion_tokens,
-                        "latency_ms": ms,
-                    }
-                ),
-                encoding="utf-8",
-            )
-
-        return LLMResult(
-            text=text,
-            model=chosen_model,
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            cache_hit=False,
-            latency_ms=ms,
-            original_latency_ms=ms,
-        )
+        return reply.text

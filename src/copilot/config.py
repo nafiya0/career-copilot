@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import yaml
 from dotenv import load_dotenv
-
+load_dotenv(override=False)
 ROOT_DIR = Path(__file__).resolve().parents[2]
 ENV_PATH = ROOT_DIR / ".env"
 SETTINGS_PATH = ROOT_DIR / "config" / "settings.yaml"
